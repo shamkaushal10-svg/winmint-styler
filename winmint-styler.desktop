@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=WinMint Styler
+GenericName=Desktop Appearance Manager
+Comment=Give Linux Mint XFCE a Windows-inspired appearance
+Exec=winmint-styler
+Icon=winmint-styler
+Terminal=false
+Categories=Settings;
+Keywords=Windows;Theme;Appearance;XFCE;Linux Mint;
+StartupNotify=true

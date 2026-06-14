@@ -1,0 +1,466 @@
+#!/usr/bin/env python3
+import argparse
+import json
+import os
+import pathlib
+import shutil
+import subprocess
+import sys
+import tempfile
+
+try:
+    import gi
+
+    gi.require_version("Gtk", "3.0")
+    from gi.repository import Gtk
+except (ImportError, ValueError):
+    Gtk = None
+
+
+VERSION = "1.0.0"
+THEME_NAME = "WinMint"
+CONFIG_DIR = pathlib.Path(os.environ.get("XDG_CONFIG_HOME", pathlib.Path.home() / ".config")) / "winmint-styler"
+BACKUP_FILE = CONFIG_DIR / "backup.json"
+THEME_DIR = pathlib.Path.home() / ".themes" / THEME_NAME
+WALLPAPER_DIR = pathlib.Path.home() / ".local" / "share" / "winmint-styler"
+WALLPAPER_FILE = WALLPAPER_DIR / "winmint-wallpaper.svg"
+
+STATIC_SETTINGS = [
+    ("xsettings", "/Xfce/SyncThemes", False, "bool"),
+    ("xsettings", "/Net/ThemeName", THEME_NAME, "string"),
+    ("xsettings", "/Net/IconThemeName", "Papirus", "string"),
+    ("xsettings", "/Gtk/FontName", "Noto Sans 10", "string"),
+    ("xsettings", "/Gtk/DecorationLayout", "menu:minimize,maximize,close", "string"),
+    ("xfwm4", "/general/button_layout", "O|HMC", "string"),
+    ("xfwm4", "/general/title_alignment", "left", "string"),
+    ("xfwm4", "/general/title_font", "Noto Sans Medium 10", "string"),
+    ("xfce4-panel", "/panels/panel-1/position", "p=8;x=0;y=0", "string"),
+    ("xfce4-panel", "/panels/panel-1/position-locked", True, "bool"),
+    ("xfce4-panel", "/panels/panel-1/size", 46, "int"),
+    ("xfce4-panel", "/panels/panel-1/length", 100, "int"),
+    ("xfce4-panel", "/panels/panel-1/background-style", 1, "int"),
+    ("xfce4-panel", "/panels/panel-1/background-rgba", [0.96, 0.96, 0.96, 0.98], "double-array"),
+]
+
+
+def run(command, check=True):
+    return subprocess.run(command, text=True, capture_output=True, check=check)
+
+
+def require_xfce():
+    if not shutil.which("xfconf-query"):
+        raise RuntimeError("xfconf-query not found. WinMint Styler requires Linux Mint XFCE.")
+
+
+def xfconf_get(channel, prop):
+    result = run(["xfconf-query", "-c", channel, "-p", prop], check=False)
+    if result.returncode:
+        return {"exists": False, "value": None}
+    lines = result.stdout.rstrip("\n").splitlines()
+    value = lines if len(lines) > 1 else (lines[0] if lines else "")
+    return {"exists": True, "value": value}
+
+
+def xfconf_set(channel, prop, value, value_type):
+    base = ["xfconf-query", "-c", channel, "-p", prop, "-n"]
+    if value_type == "double-array":
+        command = base + ["-t", "double", "-s", str(value[0])]
+        for item in value[1:]:
+            command += ["-t", "double", "-s", str(item)]
+    else:
+        type_name = {"string": "string", "bool": "bool", "int": "int"}[value_type]
+        serialized = str(value).lower() if isinstance(value, bool) else str(value)
+        command = base + ["-t", type_name, "-s", serialized]
+    run(command)
+
+
+def xfconf_restore(channel, prop, saved, value_type):
+    if not saved["exists"]:
+        run(["xfconf-query", "-c", channel, "-p", prop, "-r"], check=False)
+        return
+    value = saved["value"]
+    if value_type == "double-array":
+        values = value if isinstance(value, list) else [value]
+        command = ["xfconf-query", "-c", channel, "-p", prop, "-n"]
+        for item in values:
+            command += ["-t", "double", "-s", item]
+        run(command)
+    else:
+        type_name = {"string": "string", "bool": "bool", "int": "int"}[value_type]
+        run(
+            [
+                "xfconf-query",
+                "-c",
+                channel,
+                "-p",
+                prop,
+                "-n",
+                "-t",
+                type_name,
+                "-s",
+                str(value),
+            ]
+        )
+
+
+def list_channel(channel):
+    result = run(["xfconf-query", "-c", channel, "-l"], check=False)
+    return result.stdout.splitlines() if result.returncode == 0 else []
+
+
+def dynamic_settings():
+    settings = []
+    for prop in list_channel("xfce4-panel"):
+        if prop.endswith("/button-title"):
+            settings.append(("xfce4-panel", prop, "Start", "string"))
+        elif prop.endswith("/show-button-title"):
+            settings.append(("xfce4-panel", prop, True, "bool"))
+        elif prop.endswith("/flat-buttons"):
+            settings.append(("xfce4-panel", prop, True, "bool"))
+        elif prop.endswith("/show-labels"):
+            settings.append(("xfce4-panel", prop, False, "bool"))
+
+    for prop in list_channel("xfce4-desktop"):
+        if prop.endswith("/last-image"):
+            settings.append(("xfce4-desktop", prop, str(WALLPAPER_FILE), "string"))
+        elif prop.endswith("/image-style"):
+            settings.append(("xfce4-desktop", prop, 5, "int"))
+    return settings
+
+
+def write_assets():
+    gtk_dir = THEME_DIR / "gtk-3.0"
+    gtk_dir.mkdir(parents=True, exist_ok=True)
+    (THEME_DIR / "index.theme").write_text(
+        """[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=WinMint
+Comment=Windows-inspired Linux Mint theme
+
+[X-GNOME-Metatheme]
+GtkTheme=WinMint
+MetacityTheme=Mint-L
+IconTheme=Papirus
+CursorTheme=Bibata-Modern-Classic
+ButtonLayout=menu:minimize,maximize,close
+""",
+        encoding="utf-8",
+    )
+    (gtk_dir / "gtk.css").write_text(
+        """@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained.css");
+
+@define-color wm_accent #0078d4;
+@define-color wm_bg #f3f3f3;
+@define-color wm_surface #ffffff;
+@define-color wm_text #202020;
+
+* {
+  font-family: "Noto Sans", "Ubuntu", sans-serif;
+}
+
+window, dialog, .background {
+  background-color: @wm_bg;
+  color: @wm_text;
+}
+
+headerbar, .titlebar {
+  background: @wm_surface;
+  color: @wm_text;
+  border-bottom: 1px solid #d5d5d5;
+  box-shadow: none;
+}
+
+button {
+  min-height: 26px;
+  padding: 4px 12px;
+  border-radius: 4px;
+  border: 1px solid #c8c8c8;
+  background: @wm_surface;
+  color: @wm_text;
+}
+
+button:hover {
+  background: #e8e8e8;
+  border-color: #9b9b9b;
+}
+
+button:checked, button.suggested-action {
+  background: @wm_accent;
+  border-color: @wm_accent;
+  color: white;
+}
+
+entry, spinbutton, combobox {
+  border-radius: 3px;
+  border: 1px solid #8f8f8f;
+  background: @wm_surface;
+}
+
+menu, popover {
+  background: @wm_surface;
+  border: 1px solid #d0d0d0;
+}
+
+menuitem:hover, row:selected {
+  background: #dbeeff;
+  color: @wm_text;
+}
+
+scrollbar slider {
+  min-width: 8px;
+  min-height: 8px;
+  border-radius: 4px;
+  background: #999999;
+}
+""",
+        encoding="utf-8",
+    )
+
+    WALLPAPER_DIR.mkdir(parents=True, exist_ok=True)
+    WALLPAPER_FILE.write_text(
+        """<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop stop-color="#041b38"/>
+    <stop offset="0.52" stop-color="#0878c9"/>
+    <stop offset="1" stop-color="#66c9ff"/>
+  </linearGradient>
+  <filter id="glow"><feGaussianBlur stdDeviation="28"/></filter>
+</defs>
+<rect width="1920" height="1080" fill="url(#bg)"/>
+<g transform="translate(960 540) skewY(-5)">
+  <rect x="-330" y="-270" width="300" height="250" rx="4" fill="#a9e7ff" opacity=".86"/>
+  <rect x="30" y="-270" width="300" height="250" rx="4" fill="#d9f5ff" opacity=".9"/>
+  <rect x="-330" y="20" width="300" height="250" rx="4" fill="#70cfff" opacity=".82"/>
+  <rect x="30" y="20" width="300" height="250" rx="4" fill="#bcecff" opacity=".88"/>
+</g>
+<ellipse cx="960" cy="580" rx="510" ry="360" fill="#78d4ff" opacity=".2" filter="url(#glow)"/>
+</svg>
+""",
+        encoding="utf-8",
+    )
+
+
+def apply_style():
+    require_xfce()
+    if BACKUP_FILE.exists():
+        raise RuntimeError("Style already applied. Restore first to protect original settings.")
+    write_assets()
+    settings = STATIC_SETTINGS + dynamic_settings()
+    backup = {
+        "version": VERSION,
+        "settings": [
+            {
+                "channel": channel,
+                "property": prop,
+                "type": _value_type,
+                "saved": xfconf_get(channel, prop),
+            }
+            for channel, prop, _value, _value_type in settings
+        ],
+    }
+    CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+    temp = tempfile.NamedTemporaryFile(
+        mode="w", dir=CONFIG_DIR, prefix="backup-", delete=False, encoding="utf-8"
+    )
+    try:
+        json.dump(backup, temp, indent=2)
+        temp.flush()
+        os.fsync(temp.fileno())
+        temp.close()
+        os.chmod(temp.name, 0o600)
+        os.replace(temp.name, BACKUP_FILE)
+        for channel, prop, value, value_type in settings:
+            xfconf_set(channel, prop, value, value_type)
+    except Exception:
+        pathlib.Path(temp.name).unlink(missing_ok=True)
+        raise
+    run(["xfce4-panel", "-r"], check=False)
+
+
+def restore_style():
+    require_xfce()
+    if not BACKUP_FILE.exists():
+        raise RuntimeError("No WinMint backup found. Nothing to restore.")
+    backup = json.loads(BACKUP_FILE.read_text(encoding="utf-8"))
+    for item in reversed(backup["settings"]):
+        xfconf_restore(item["channel"], item["property"], item["saved"], item["type"])
+    BACKUP_FILE.unlink()
+    shutil.rmtree(THEME_DIR, ignore_errors=True)
+    shutil.rmtree(WALLPAPER_DIR, ignore_errors=True)
+    run(["xfce4-panel", "-r"], check=False)
+
+
+def status():
+    return "applied" if BACKUP_FILE.exists() else "not applied"
+
+
+class Preview(Gtk.DrawingArea if Gtk else object):
+    def __init__(self):
+        super().__init__()
+        self.set_size_request(720, 390)
+        self.connect("draw", self.on_draw)
+
+    def on_draw(self, _widget, cr):
+        width = self.get_allocated_width()
+        height = self.get_allocated_height()
+        gradient = cairo_gradient(cr, 0, 0, width, height)
+        gradient.add_color_stop_rgb(0, 0.02, 0.11, 0.23)
+        gradient.add_color_stop_rgb(1, 0.05, 0.55, 0.84)
+        cr.set_source(gradient)
+        cr.rectangle(0, 0, width, height)
+        cr.fill()
+
+        size = min(width, height) * 0.32
+        gap = size * 0.08
+        x = width / 2 - size - gap / 2
+        y = height / 2 - size - 18
+        for row in range(2):
+            for col in range(2):
+                cr.set_source_rgba(0.82, 0.95, 1, 0.88)
+                cr.rectangle(x + col * (size + gap), y + row * (size + gap), size, size)
+                cr.fill()
+
+        cr.set_source_rgba(0.96, 0.96, 0.96, 0.98)
+        cr.rectangle(0, height - 48, width, 48)
+        cr.fill()
+        cr.set_source_rgb(0, 0.47, 0.83)
+        cr.rectangle(12, height - 39, 30, 30)
+        cr.fill()
+        cr.set_source_rgb(0.15, 0.15, 0.15)
+        cr.select_font_face("Sans")
+        cr.set_font_size(13)
+        cr.move_to(52, height - 20)
+        cr.show_text("Start")
+        cr.move_to(width - 84, height - 20)
+        cr.show_text("10:30")
+        return False
+
+
+def cairo_gradient(cr, x0, y0, x1, y1):
+    import cairo
+
+    return cairo.LinearGradient(x0, y0, x1, y1)
+
+
+class MainWindow(Gtk.Window if Gtk else object):
+    def __init__(self):
+        super().__init__(title="WinMint Styler")
+        self.set_default_size(760, 620)
+        self.set_border_width(20)
+        self.set_icon_name("winmint-styler")
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        self.add(box)
+
+        title = Gtk.Label()
+        title.set_markup("<span size='xx-large' weight='bold'>WinMint Styler</span>")
+        title.set_xalign(0)
+        box.pack_start(title, False, False, 0)
+
+        subtitle = Gtk.Label(
+            label="Windows-inspired layout for Linux Mint XFCE. Preview first. Apply and restore anytime."
+        )
+        subtitle.set_xalign(0)
+        box.pack_start(subtitle, False, False, 0)
+        box.pack_start(Preview(), True, True, 0)
+
+        self.state_label = Gtk.Label()
+        self.state_label.set_xalign(0)
+        box.pack_start(self.state_label, False, False, 0)
+
+        details = Gtk.Label(
+            label="Changes: bottom taskbar, Start label, light controls, blue accent, wallpaper, Windows-style window buttons."
+        )
+        details.set_xalign(0)
+        details.set_line_wrap(True)
+        box.pack_start(details, False, False, 0)
+
+        buttons = Gtk.Box(spacing=10)
+        box.pack_start(buttons, False, False, 0)
+        apply_button = Gtk.Button(label="Apply Windows Look")
+        apply_button.get_style_context().add_class("suggested-action")
+        apply_button.connect("clicked", self.on_apply)
+        buttons.pack_start(apply_button, True, True, 0)
+        restore_button = Gtk.Button(label="Restore Linux Mint")
+        restore_button.connect("clicked", self.on_restore)
+        buttons.pack_start(restore_button, True, True, 0)
+        self.refresh()
+
+    def refresh(self):
+        active = status() == "applied"
+        if active:
+            self.state_label.set_markup("<b>Status:</b> Windows look applied; backup available.")
+        else:
+            self.state_label.set_markup("<b>Status:</b> Original Mint appearance unchanged.")
+
+    def run_action(self, action, success):
+        try:
+            action()
+            dialog_type = Gtk.MessageType.INFO
+            message = success
+        except Exception as exc:
+            dialog_type = Gtk.MessageType.ERROR
+            message = str(exc)
+        dialog = Gtk.MessageDialog(
+            transient_for=self,
+            message_type=dialog_type,
+            buttons=Gtk.ButtonsType.CLOSE,
+            text=message,
+        )
+        dialog.run()
+        dialog.destroy()
+        self.refresh()
+
+    def on_apply(self, _button):
+        dialog = Gtk.MessageDialog(
+            transient_for=self,
+            message_type=Gtk.MessageType.QUESTION,
+            buttons=Gtk.ButtonsType.OK_CANCEL,
+            text="Apply Windows-inspired appearance?",
+        )
+        dialog.format_secondary_text("Current XFCE settings will be backed up before changes.")
+        response = dialog.run()
+        dialog.destroy()
+        if response == Gtk.ResponseType.OK:
+            self.run_action(apply_style, "Windows-inspired appearance applied.")
+
+    def on_restore(self, _button):
+        self.run_action(restore_style, "Original Linux Mint appearance restored.")
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(description="Windows-inspired appearance manager for Linux Mint XFCE")
+    parser.add_argument("--apply", action="store_true", help="back up settings and apply style")
+    parser.add_argument("--restore", action="store_true", help="restore backed-up settings")
+    parser.add_argument("--status", action="store_true", help="print current style status")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {VERSION}")
+    return parser.parse_args()
+
+
+def main():
+    args = parse_args()
+    try:
+        if args.apply:
+            apply_style()
+            print("Windows-inspired appearance applied.")
+        elif args.restore:
+            restore_style()
+            print("Original Linux Mint appearance restored.")
+        elif args.status:
+            print(status())
+        else:
+            if Gtk is None:
+                raise RuntimeError("GTK 3 Python bindings are required.")
+            window = MainWindow()
+            window.connect("destroy", Gtk.main_quit)
+            window.show_all()
+            Gtk.main()
+    except RuntimeError as exc:
+        print(f"winmint-styler: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
