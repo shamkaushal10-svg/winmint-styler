@@ -3,6 +3,8 @@
 Single Linux Mint XFCE tool that previews, applies, and restores a Windows-inspired desktop
 appearance.
 
+**Website:** https://shamkaushal10-svg.github.io/winmint-styler/
+
 ## Features
 
 - Native GTK interface with built-in preview

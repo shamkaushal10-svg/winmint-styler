@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Give Linux Mint XFCE a clean Windows-inspired look, then restore everything with one click. Free and open source.">
+  <meta name="theme-color" content="#07111f">
+  <meta property="og:title" content="WinMint Styler">
+  <meta property="og:description" content="Windows-inspired Linux Mint styling. Preview, apply, restore.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://shamkaushal10-svg.github.io/winmint-styler/">
+  <meta property="og:image" content="https://shamkaushal10-svg.github.io/winmint-styler/assets/social-preview.svg">
+  <title>WinMint Styler - Windows-inspired Linux Mint</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="WinMint Styler home">
+      <img src="assets/icon.svg" alt="" width="34" height="34">
+      <span>WinMint Styler</span>
+    </a>
+    <nav aria-label="Primary navigation">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="https://github.com/shamkaushal10-svg/winmint-styler">GitHub</a>
+      <a class="nav-download" href="https://github.com/shamkaushal10-svg/winmint-styler/releases/latest/download/winmint-styler_1.0.0_all.deb">Download</a>
+    </nav>
+    <button class="menu-button" type="button" aria-label="Open navigation" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> Built for Linux Mint XFCE</p>
+        <h1>Familiar Windows feel.<br><em>Linux freedom stays.</em></h1>
+        <p class="hero-text">Transform taskbar, Start menu, controls, window buttons, and wallpaper. Preview first. Restore original Mint appearance anytime.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="https://github.com/shamkaushal10-svg/winmint-styler/releases/latest/download/winmint-styler_1.0.0_all.deb">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 20h14"/></svg>
+            Download free
+          </a>
+          <a class="button secondary" href="https://github.com/shamkaushal10-svg/winmint-styler">
+            View source
+          </a>
+        </div>
+        <div class="trust-row" aria-label="Product details">
+          <span>Open source</span>
+          <span>No account</span>
+          <span>Fully reversible</span>
+        </div>
+      </div>
+
+      <div class="desktop-stage" aria-label="Interactive preview of Windows-inspired Linux Mint desktop">
+        <div class="glow"></div>
+        <div class="monitor">
+          <div class="screen" id="screen">
+            <div class="wallpaper-logo" aria-hidden="true">
+              <i></i><i></i><i></i><i></i>
+            </div>
+            <div class="demo-window">
+              <div class="window-bar">
+                <div class="window-title"><img src="assets/icon.svg" alt=""> WinMint Styler</div>
+                <div class="window-controls"><b>−</b><b>□</b><b>×</b></div>
+              </div>
+              <div class="window-body">
+                <div class="mini-preview"></div>
+                <div>
+                  <strong>Windows look ready</strong>
+                  <small>Original settings backed up</small>
+                </div>
+                <button type="button" tabindex="-1">Restore Linux Mint</button>
+              </div>
+            </div>
+            <div class="start-panel" id="startPanel" aria-hidden="true">
+              <div class="start-search">Search apps and files</div>
+              <div class="start-grid">
+                <span>Files</span><span>Browser</span><span>Terminal</span>
+                <span>Settings</span><span>Software</span><span>System</span>
+              </div>
+              <div class="start-user">Linux Mint <b>⏻</b></div>
+            </div>
+            <div class="taskbar">
+              <button class="start-button" id="startButton" type="button" aria-label="Toggle demo Start menu">
+                <span class="tiny-logo"><i></i><i></i><i></i><i></i></span>
+                Start
+              </button>
+              <span class="task-search">Type here to search</span>
+              <span class="task-app active"></span>
+              <span class="task-spacer"></span>
+              <span class="tray">⌃ &nbsp; ◉ &nbsp; ◔</span>
+              <time id="clock">10:30</time>
+            </div>
+          </div>
+          <div class="monitor-chin"><span></span></div>
+        </div>
+        <p class="preview-hint">Click <strong>Start</strong> to try preview</p>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="Key benefits">
+      <article><strong>1 click</strong><span>Apply or restore</span></article>
+      <article><strong>0 root</strong><span>Needed for styling</span></article>
+      <article><strong>100%</strong><span>Open source</span></article>
+      <article><strong>Free</strong><span>No ads or accounts</span></article>
+    </section>
+
+    <section class="features section" id="features">
+      <div class="section-heading">
+        <p class="eyebrow"><span></span> What changes</p>
+        <h2>Familiar where it matters.<br><em>Still Linux underneath.</em></h2>
+      </div>
+      <div class="feature-grid">
+        <article class="feature-card large">
+          <div class="feature-icon taskbar-icon"><i></i><i></i><i></i></div>
+          <div>
+            <p class="number">01</p>
+            <h3>Windows-like taskbar</h3>
+            <p>Bottom panel, Start label, compact tasks, and familiar system-tray layout.</p>
+          </div>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon palette-icon"><i></i><i></i><i></i></div>
+          <p class="number">02</p>
+          <h3>Clean light theme</h3>
+          <p>Blue accent, crisp controls, and balanced spacing inspired by modern Windows.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon restore-icon">↶</div>
+          <p class="number">03</p>
+          <h3>Exact restore</h3>
+          <p>Your XFCE settings get backed up before changes. Restore removes generated assets.</p>
+        </article>
+        <article class="feature-card wide">
+          <div>
+            <p class="number">04</p>
+            <h3>Nothing hidden</h3>
+            <p>No telemetry, no login, no background service. Small Python and GTK project you can inspect fully.</p>
+          </div>
+          <pre><code>$ winmint-styler --status
+not applied
+$ winmint-styler --apply
+Windows-inspired appearance applied.</code></pre>
+        </article>
+      </div>
+    </section>
+
+    <section class="how section" id="how">
+      <div class="section-heading centered">
+        <p class="eyebrow"><span></span> Three steps</p>
+        <h2>Mint to familiar.<br><em>Minutes, not hours.</em></h2>
+      </div>
+      <div class="steps">
+        <article>
+          <span>1</span>
+          <h3>Download</h3>
+          <p>Get tiny universal `.deb` package from GitHub Releases.</p>
+        </article>
+        <i></i>
+        <article>
+          <span>2</span>
+          <h3>Preview</h3>
+          <p>Open native app and inspect Windows-inspired desktop preview.</p>
+        </article>
+        <i></i>
+        <article>
+          <span>3</span>
+          <h3>Apply</h3>
+          <p>Click once. Original settings save automatically before changes.</p>
+        </article>
+      </div>
+      <div class="install-box">
+        <div>
+          <span>Terminal install</span>
+          <code>sudo apt install ./winmint-styler_1.0.0_all.deb</code>
+        </div>
+        <button class="copy-button" type="button" data-copy="sudo apt install ./winmint-styler_1.0.0_all.deb">Copy</button>
+      </div>
+    </section>
+
+    <section class="safety section">
+      <div class="safety-copy">
+        <p class="eyebrow"><span></span> Built safely</p>
+        <h2>Your desktop.<br><em>Your exit button.</em></h2>
+        <p>WinMint Styler changes appearance, not operating system. It never replaces XFCE, copies Microsoft assets, or needs administrator access to style your desktop.</p>
+        <ul>
+          <li>Backup written before first setting changes</li>
+          <li>Second apply blocked until restore</li>
+          <li>Automated isolated apply/restore tests</li>
+        </ul>
+      </div>
+      <div class="restore-card">
+        <span class="restore-check">✓</span>
+        <p>Status</p>
+        <strong>Original Mint settings safe</strong>
+        <small>Restore available anytime</small>
+        <button type="button" tabindex="-1">Restore Linux Mint</button>
+      </div>
+    </section>
+
+    <section class="cta section">
+      <div>
+        <p class="eyebrow light"><span></span> Free forever</p>
+        <h2>Make Mint feel<br><em>immediately familiar.</em></h2>
+        <p>Free, open-source, reversible. Built for Linux Mint XFCE.</p>
+      </div>
+      <a class="button white" href="https://github.com/shamkaushal10-svg/winmint-styler/releases/latest/download/winmint-styler_1.0.0_all.deb">
+        Download WinMint Styler
+      </a>
+    </section>
+  </main>
+
+  <footer>
+    <a class="brand" href="#"><img src="assets/icon.svg" alt="" width="30" height="30"><span>WinMint Styler</span></a>
+    <p>Independent open-source project. Not affiliated with Microsoft or Linux Mint.</p>
+    <div>
+      <a href="https://github.com/shamkaushal10-svg/winmint-styler">Source</a>
+      <a href="https://github.com/shamkaushal10-svg/winmint-styler/releases">Releases</a>
+      <a href="https://github.com/shamkaushal10-svg/winmint-styler/issues">Issues</a>
+    </div>
+  </footer>
+</body>
+</html>

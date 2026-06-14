@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs><linearGradient id="b" x2="1" y2="1"><stop stop-color="#06152b"/><stop offset=".6" stop-color="#0878d1"/><stop offset="1" stop-color="#53ce82"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="#f5f7fa"/>
+  <text x="70" y="105" font-family="Segoe UI,Arial" font-size="28" font-weight="700" fill="#0878d1">WINMINT STYLER</text>
+  <text x="70" y="195" font-family="Segoe UI,Arial" font-size="66" font-weight="800" fill="#101828">Familiar Windows feel.</text>
+  <text x="70" y="270" font-family="Segoe UI,Arial" font-size="66" font-weight="800" fill="#0878d1">Linux freedom stays.</text>
+  <text x="72" y="335" font-family="Segoe UI,Arial" font-size="25" fill="#5f6b7a">Preview. Apply. Restore. Free and open source.</text>
+  <rect x="70" y="390" width="230" height="65" rx="10" fill="#0878d1"/>
+  <text x="185" y="432" text-anchor="middle" font-family="Segoe UI,Arial" font-size="22" font-weight="700" fill="#fff">Download free</text>
+  <g transform="translate(750 315)">
+    <rect x="-230" y="-205" width="550" height="340" rx="15" fill="#17202b"/>
+    <rect x="-218" y="-193" width="526" height="305" rx="6" fill="url(#b)"/>
+    <g transform="translate(50 -40) skewY(-4)" fill="#daf6ff" opacity=".82">
+      <rect x="-90" y="-85" width="80" height="75"/><rect x="5" y="-85" width="80" height="75"/>
+      <rect x="-90" y="3" width="80" height="75"/><rect x="5" y="3" width="80" height="75"/>
+    </g>
+    <rect x="-218" y="72" width="526" height="40" fill="#f7f7f7"/>
+    <rect x="-205" y="81" width="24" height="24" rx="3" fill="#0878d1"/>
+    <text x="-170" y="98" font-family="Segoe UI,Arial" font-size="13" fill="#222">Start</text>
+    <path d="M-15 135h90l20 65H-35z" fill="#222b36"/>
+  </g>
+</svg>
